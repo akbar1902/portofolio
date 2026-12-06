@@ -4,8 +4,11 @@ export interface ProjectScreen {
   id: string;
   label: string;
   caption: string;
-  src: string;
-  fit?: "cover" | "contain";
+  /** Nama berkas di /public/screenshots tanpa akhiran ukuran (lihat src/lib/shots.ts). */
+  shot: string;
+  /** Ukuran asli screenshot (px), dipakai agar kotak gambar tidak melompat saat memuat. */
+  w: number;
+  h: number;
 }
 
 export interface ProjectQuickFact {
@@ -29,6 +32,34 @@ export interface ProjectLink {
   label: string;
   href: string;
   kind: "primary" | "secondary";
+}
+
+export interface ShowcaseImage {
+  src: string;
+  w: number;
+  h: number;
+  alt: string;
+}
+
+/** Pajangan "sebelumnya → sesudahnya" memakai hasil kerja nyata tiap proyek. */
+export interface ProjectShowcase {
+  before: {
+    note: string;
+    /** Lama pengerjaan manual sebelumnya, mis. "± 1 hari penuh". */
+    duration?: string;
+    /** Nama berkas yang dulu harus diurus manual (ditampilkan sebagai tumpukan file). */
+    files?: string[];
+    /** Keterangan kecil di bawah tumpukan file. */
+    filesMeta?: string;
+    image?: ShowcaseImage;
+  };
+  after: {
+    note: string;
+    images: ShowcaseImage[];
+    /** fan = kipas bertumpuk (banyak sampul), row = berdampingan, wide = satu gambar lebar,
+     *  stack = foto lanskap di depan dengan dokumen menyembul di belakangnya */
+    layout: "fan" | "row" | "wide" | "stack";
+  };
 }
 
 export interface ProjectItem {
@@ -59,11 +90,14 @@ export interface ProjectItem {
     items: string[];
   }[];
   screens: ProjectScreen[];
+  showcase?: ProjectShowcase;
   links: ProjectLink[];
 }
 
 export const AUTHOR = {
   name: "Muhammad Akbar, S.Tr.Stat.",
+  role: "Statistisi Ahli Pertama",
+  email: "m.akbar2209@gmail.com",
   shortName: "Acraft.",
   handle: "akbar1902",
   institution: "BPS Kabupaten Belitung",
@@ -87,9 +121,9 @@ export const PROJECTS: ProjectItem[] = [
     plainStory:
       "Sebelumnya, laporan kegiatan pegawai dikumpulkan satu per satu lewat file Excel sehingga sulit dipantau dan direkap. Dengan SIKAP, pegawai cukup mengunggah laporannya sekali — kegiatan otomatis masuk ke ketua tim masing-masing untuk dinilai, disahkan pimpinan, lalu siap dicetak untuk satu kantor.",
     quickFacts: [
-      { value: "4 Peran", label: "Pegawai, Ketua Tim, Pimpinan & Admin" },
-      { value: "Otomatis", label: "Nilai lama tetap terjaga saat revisi" },
-      { value: "Siap Cetak", label: "Unduh PDF evaluasi, Excel & arsip" },
+      { value: "33 pegawai", label: "Satu kantor melapor lewat SIKAP tiap bulan" },
+      { value: "4 peran", label: "Pegawai, ketua tim, pimpinan & admin" },
+      { value: "1 klik", label: "Rekap PDF & Excel satu kantor" },
     ],
     humanSteps: [
       {
@@ -178,33 +212,56 @@ export const PROJECTS: ProjectItem[] = [
         id: "login",
         label: "Halaman Masuk",
         caption: "Halaman masuk SIKAP dengan ilustrasi kantor dan akses khusus pegawai BPS Kabupaten Belitung.",
-        src: "/screenshots/sikap-login.png",
+        shot: "sikap-login",
+        w: 2160,
+        h: 1350,
       },
       {
         id: "dashboard",
         label: "Dashboard Pegawai",
         caption: "Ringkasan capaian CKP bulanan, progres kegiatan, dan riwayat unggahan pegawai.",
-        src: "/screenshots/sikap-dashboard.png",
+        shot: "sikap-dashboard",
+        w: 2762,
+        h: 1634,
       },
       {
         id: "upload",
         label: "Unggah Laporan",
-        caption: "Pilih periode bulan lalu seret file Excel CKP untuk diunggah dan diperiksa otomatis.",
-        src: "/screenshots/sikap-upload.png",
+        caption: "Pilih periode bulan, lalu seret file Excel CKP untuk diunggah dan diperiksa otomatis.",
+        shot: "sikap-upload",
+        w: 2758,
+        h: 1638,
       },
       {
         id: "penilaian",
         label: "Penilaian Ketua Tim",
         caption: "Detail penilaian per Rencana Kinerja lengkap dengan daftar pegawai, capaian, dan rata-rata nilai.",
-        src: "/screenshots/sikap-penilaian.png",
+        shot: "sikap-penilaian",
+        w: 2764,
+        h: 1638,
       },
       {
         id: "pimpinan",
         label: "Monitoring Pimpinan",
         caption: "Dashboard pimpinan untuk memantau tingkat pelaporan, status persetujuan, dan skor tiap pegawai.",
-        src: "/screenshots/sikap-pimpinan.png",
+        shot: "sikap-pimpinan",
+        w: 2766,
+        h: 1636,
       },
     ],
+    showcase: {
+      before: {
+        note: "File Excel CKP dikirim satu per satu — mudah tercecer dan sulit direkap.",
+        files: ["CKP_Nov_final.xlsx", "CKP_Nov_final_revisi.xlsx", "CKP November (2).xlsx", "ckp nov fix banget.xlsx"],
+      },
+      after: {
+        note: "Semua laporan masuk, dinilai, dan terpantau di satu layar.",
+        layout: "wide",
+        images: [
+          { src: "/assets/hasil/sikap-rekap.webp", w: 960, h: 521, alt: "Rekap pelaporan satu kantor di dashboard pimpinan SIKAP" },
+        ],
+      },
+    },
     links: [
       { label: "Buka SIKAP", href: "https://upload-ckp.vercel.app", kind: "primary" },
       { label: "GitHub", href: "https://github.com/akbar1902/Upload-CKP", kind: "secondary" },
@@ -215,19 +272,19 @@ export const PROJECTS: ProjectItem[] = [
     index: "02",
     name: "ALITA",
     fullName: "ALITA — All in Translok",
-    shortDesc: "Aplikasi foto bukti lapangan berlokasi otomatis hingga cetak laporan perjalanan dinas.",
+    shortDesc: "Kamera bukti dukung bercap waktu & geotag, sekaligus penyusun laporan perjalanan dinas.",
     category: "Aplikasi HP & Desktop",
     platform: "Next.js · Supabase · pdf-lib · Offline PWA",
     status: "Produksi",
     accent: "#E51B06",
     iconSrc: "/assets/alita/icon-512.png",
-    plainHeadline: "Potret kegiatan di desa tanpa sinyal, pulang kantor laporan sudah siap cetak.",
+    plainHeadline: "Setiap foto bukti tercatat kapan dan di mana diambil, laporannya tersusun sendiri.",
     plainStory:
-      "Petugas lapangan sebelumnya harus berpindah aplikasi kamera untuk menempel lokasi, lalu mengetik ulang laporan di Word dari awal. ALITA menyatukan semuanya: cukup potret lewat HP, informasi lokasi, jam, dan peta kecil langsung tercetak di foto — tetap berjalan meski di desa tanpa sinyal.",
+      "Sebelumnya, foto bukti dukung kegiatan lapangan tidak memuat keterangan waktu maupun geotag, sehingga sulit menunjukkan kapan dan di mana kegiatan benar-benar dilakukan. Laporan perjalanan dinas pun masih disusun manual satu per satu. Dengan ALITA, setiap foto langsung tercap jam, tanggal, koordinat, alamat desa, dan peta kecil — lalu otomatis masuk ke laporan PDF yang siap cetak.",
     quickFacts: [
-      { value: "Offline", label: "Tetap jalan tanpa sinyal, kirim otomatis" },
-      { value: "Cap GPS", label: "Peta kecil, alamat desa, jam & koordinat" },
-      { value: "PDF A4", label: "Laporan perjalanan dinas siap cetak" },
+      { value: "Geotag", label: "Jam, tanggal, koordinat & alamat desa di tiap foto" },
+      { value: "PDF A4", label: "Foto langsung tersusun jadi laporan dinas" },
+      { value: "Offline", label: "Tetap jalan tanpa sinyal, terkirim otomatis" },
     ],
     humanSteps: [
       {
@@ -250,9 +307,9 @@ export const PROJECTS: ProjectItem[] = [
       },
       {
         step: "04",
-        title: "Susun & cetak laporan PDF",
+        title: "Laporan tersusun otomatis",
         description:
-          "Di kantor, petugas tinggal melengkapi catatan singkat lalu mengunduh laporan PDF A4 yang sudah berisi foto dokumentasi.",
+          "Foto bukti langsung masuk ke laporan perjalanan dinas — petugas cukup menambah catatan singkat lalu mengunduh PDF A4 siap cetak.",
       },
     ],
     summary:
@@ -316,27 +373,49 @@ export const PROJECTS: ProjectItem[] = [
         id: "login",
         label: "Halaman Masuk",
         caption: "Halaman masuk ALITA bergaya gambar kerja yang kontras dan nyaman dibaca di luar ruangan.",
-        src: "/screenshots/alita-login.png",
+        shot: "alita-login",
+        w: 2160,
+        h: 1350,
       },
       {
         id: "dashboard",
         label: "Dashboard Pegawai",
         caption: "Ringkasan kegiatan berjalan, status foto ber-geotag, riwayat laporan, dan peta titik kunjungan Belitung.",
-        src: "/screenshots/alita-dashboard.png",
+        shot: "alita-dashboard",
+        w: 2762,
+        h: 1640,
       },
       {
         id: "histori",
         label: "Histori Perjalanan",
         caption: "Peta interaktif jejak perjalanan dinas di Kabupaten Belitung lengkap dengan rute, koordinat, dan foto bukti.",
-        src: "/screenshots/alita-histori.png",
+        shot: "alita-histori",
+        w: 2760,
+        h: 1634,
       },
       {
         id: "laporan",
         label: "Membuat Laporan",
         caption: "Formulir penyusunan laporan perjalanan dinas berdampingan langsung dengan pratinjau PDF A4 siap unduh.",
-        src: "/screenshots/alita-laporan.png",
+        shot: "alita-laporan",
+        w: 2758,
+        h: 1640,
       },
     ],
+    showcase: {
+      before: {
+        note: "Foto biasa — tidak ada jam, tanggal, maupun lokasi pengambilan.",
+        image: { src: "/assets/hasil/alita-polos.webp", w: 1100, h: 726, alt: "Foto kegiatan lapangan tanpa keterangan waktu dan lokasi" },
+      },
+      after: {
+        note: "Foto bercap waktu & geotag, langsung tersusun jadi laporan PDF.",
+        layout: "stack",
+        images: [
+          { src: "/assets/hasil/alita-geotag.webp", w: 1100, h: 726, alt: "Foto yang sama setelah dicap timemark ALITA: jam, tanggal, jenis bukti, alamat desa, koordinat, peta mini, dan kode foto" },
+          { src: "/assets/hasil/alita-laporan.webp", w: 760, h: 1075, alt: "Halaman laporan perjalanan dinas PDF A4 buatan ALITA" },
+        ],
+      },
+    },
     links: [
       { label: "Buka ALITA", href: "https://translok-app.vercel.app", kind: "primary" },
       { label: "GitHub", href: "https://github.com/IPDS1902/translok-app", kind: "secondary" },
@@ -356,11 +435,11 @@ export const PROJECTS: ProjectItem[] = [
     iconSrc: "/assets/brs/ikon-1024.png",
     plainHeadline: "Satu file Excel masuk, seluruh paket rilis bulanan langsung jadi.",
     plainStory:
-      "Setiap awal bulan, penyusunan rilis inflasi biasanya menyita waktu seharian karena angka harus disalin manual ke InDesign, Illustrator, dan PowerPoint. Aplikasi desktop ini membaca satu file Excel lalu otomatis merangkai buku PDF 12 halaman, infografis siap unggah, hingga 12 slide presentasi.",
+      "Sebelumnya, publikasi dan infografis rilis inflasi disusun manual — angka disalin satu per satu ke InDesign, Illustrator, dan PowerPoint, sehingga butuh sekitar satu hari penuh setiap bulan. Aplikasi desktop ini membaca satu file Excel lalu otomatis merangkai buku PDF 12 halaman, infografis siap unggah, hingga 12 slide presentasi.",
     quickFacts: [
-      { value: "6 Hasil", label: "Buku PDF, infografis, naskah & arsip" },
-      { value: "12 Slide", label: "Bahan tayang PowerPoint terisi otomatis" },
-      { value: "Mandiri", label: "Cukup pasang aplikasi, tanpa InDesign" },
+      { value: "1 → 6", label: "Satu Excel jadi buku, infografis, naskah & arsip" },
+      { value: "12 halaman", label: "Buku rilis PDF tersusun otomatis" },
+      { value: "12 slide", label: "Bahan tayang PowerPoint ikut terisi" },
     ],
     humanSteps: [
       {
@@ -449,27 +528,50 @@ export const PROJECTS: ProjectItem[] = [
         id: "unggah",
         label: "Beranda & Unggah",
         caption: "Halaman awal Otomasi BRS — cukup seret file Excel untuk memulai penyusunan rilis bulanan.",
-        src: "/screenshots/brs-unggah.png",
+        shot: "brs-unggah",
+        w: 2160,
+        h: 1350,
       },
       {
         id: "isian",
         label: "Sunting & Pratinjau",
         caption: "Kalimat narasi di kiri bisa diklik untuk disunting sambil langsung melihat perubahan pratinjau di kanan.",
-        src: "/screenshots/brs-isian.png",
+        shot: "brs-isian",
+        w: 2160,
+        h: 1350,
       },
       {
         id: "ppt",
         label: "Bahan Tayang PPT",
         caption: "Menu khusus penyusunan 12 slide presentasi rilis lengkap dengan catatan peristiwa dan grafik otomatis.",
-        src: "/screenshots/brs-ppt.png",
+        shot: "brs-ppt",
+        w: 2160,
+        h: 1350,
       },
       {
         id: "desain",
         label: "Warna & Sampul",
         caption: "Pengaturan warna tema publikasi dan penggantian desain sampul depan maupun belakang.",
-        src: "/screenshots/brs-desain.png",
+        shot: "brs-desain",
+        w: 2160,
+        h: 1350,
       },
     ],
+    showcase: {
+      before: {
+        note: "Publikasi & infografis disusun manual — angka disalin satu per satu ke tiap aplikasi.",
+        duration: "± 1 hari penuh",
+        files: ["Publikasi BRS.indd", "Infografis Inflasi.ai", "Bahan Tayang.pptx"],
+      },
+      after: {
+        note: "Buku rilis dan infografis siap terbit, plus naskah & bahan tayang.",
+        layout: "row",
+        images: [
+          { src: "/assets/hasil/brs-sampul.webp", w: 560, h: 793, alt: "Sampul Berita Resmi Statistik inflasi Tanjung Pandan" },
+          { src: "/assets/hasil/brs-infografis.webp", w: 640, h: 905, alt: "Infografis perkembangan indeks harga konsumen Tanjung Pandan" },
+        ],
+      },
+    },
     links: [
       { label: "Unduh Setup (.exe)", href: "https://github.com/akbar1902/otomasi-brs/releases/latest", kind: "primary" },
       { label: "GitHub", href: "https://github.com/akbar1902/otomasi-brs", kind: "secondary" },
@@ -489,11 +591,11 @@ export const PROJECTS: ProjectItem[] = [
     iconSrc: "/assets/kcda/ikon-1024.png",
     plainHeadline: "Lima buku publikasi tahunan selesai serentak tanpa menata satu per satu.",
     plainStory:
-      "Menyusun buku Kecamatan Dalam Angka untuk Membalong, Tanjungpandan, Badau, Sijuk, dan Selat Nasik biasanya memakan waktu berminggu-minggu. Aplikasi ini menggabungkan data dari berbagai dinas, menggambar ulang 70 grafik, memperbarui kalimat ulasan, lalu merakit kelima buku PDF sekaligus.",
+      "Sebelumnya, publikasi Kecamatan Dalam Angka untuk Membalong, Tanjungpandan, Badau, Sijuk, dan Selat Nasik beserta grafiknya ditata manual satu per satu — butuh sekitar seminggu. Aplikasi ini menggabungkan data dari berbagai dinas, menggambar ulang 70 grafik, memperbarui kalimat ulasan, lalu merakit kelima buku PDF sekaligus.",
     quickFacts: [
-      { value: "5 Buku", label: "Membalong, Tanjungpandan, Badau, Sijuk, Selat Nasik" },
-      { value: "70 Grafik", label: "14 grafik per buku digambar otomatis sesuai warna" },
-      { value: "7 Instansi", label: "Input mudah lewat Excel atau ketik langsung" },
+      { value: "5 buku", label: "Semua kecamatan di Kab. Belitung sekaligus" },
+      { value: "70 grafik", label: "14 per buku, digambar ulang otomatis" },
+      { value: "7 instansi", label: "Sumber data cukup lewat Excel atau ketik" },
     ],
     humanSteps: [
       {
@@ -582,27 +684,53 @@ export const PROJECTS: ProjectItem[] = [
         id: "beranda",
         label: "Beranda (5 Buku)",
         caption: "Halaman awal Otomasi KCDA menampilkan 3 langkah sederhana dan kelima buku kecamatan Belitung.",
-        src: "/screenshots/kcda-beranda.png",
+        shot: "kcda-beranda",
+        w: 2160,
+        h: 1350,
       },
       {
         id: "data",
         label: "Isi Data",
         caption: "Pengisian data dikelompokkan per dinas sumber lengkap dengan angka tahun lalu sebagai pembanding.",
-        src: "/screenshots/kcda-data.png",
+        shot: "kcda-data",
+        w: 2160,
+        h: 1350,
       },
       {
         id: "desain",
         label: "Sampul & Desain",
         caption: "Penggantian sampul depan, pembuka bab, kata pengantar, grafik, hingga warna tema dengan pratinjau langsung.",
-        src: "/screenshots/kcda-desain.png",
+        shot: "kcda-desain",
+        w: 2160,
+        h: 1350,
       },
       {
         id: "susun",
         label: "Periksa & Susun",
         caption: "Daftar pemeriksaan kelengkapan sebelum menyusun kelima buku PDF sekaligus.",
-        src: "/screenshots/kcda-susun.png",
+        shot: "kcda-susun",
+        w: 2160,
+        h: 1350,
       },
     ],
+    showcase: {
+      before: {
+        note: "Lima buku publikasi beserta grafiknya ditata manual satu per satu.",
+        duration: "± 1 minggu",
+        files: ["Buku Membalong", "Buku Tanjungpandan", "Buku Badau", "Buku Sijuk", "Buku Selat Nasik"],
+      },
+      after: {
+        note: "Lima buku Kecamatan Dalam Angka tersusun sekaligus.",
+        layout: "fan",
+        images: [
+          { src: "/assets/hasil/kcda-membalong.webp", w: 420, h: 596, alt: "Sampul Kecamatan Membalong Dalam Angka" },
+          { src: "/assets/hasil/kcda-tanjungpandan.webp", w: 420, h: 596, alt: "Sampul Kecamatan Tanjungpandan Dalam Angka" },
+          { src: "/assets/hasil/kcda-badau.webp", w: 420, h: 596, alt: "Sampul Kecamatan Badau Dalam Angka" },
+          { src: "/assets/hasil/kcda-sijuk.webp", w: 420, h: 596, alt: "Sampul Kecamatan Sijuk Dalam Angka" },
+          { src: "/assets/hasil/kcda-selat_nasik.webp", w: 420, h: 596, alt: "Sampul Kecamatan Selat Nasik Dalam Angka" },
+        ],
+      },
+    },
     links: [
       { label: "Unduh Setup (.exe)", href: "https://github.com/akbar1902/otomasi-kda/releases/latest", kind: "primary" },
       { label: "Repo Data", href: "https://github.com/akbar1902/otomasi-kcda-data", kind: "secondary" },

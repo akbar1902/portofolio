@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
 import { AUTHOR, PROJECTS, type ProjectId } from "@/data/projects";
 import { AcraftLogo } from "./AcraftLogo";
 
@@ -12,6 +13,8 @@ interface NavbarProps {
 
 export function Navbar({ activeProject, onJumpProject }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
+  const [showChips, setShowChips] = useState(false);
+  const chipRow = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 200,
@@ -20,11 +23,24 @@ export function Navbar({ activeProject, onJumpProject }: NavbarProps) {
   });
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+      // Deretan proyek (khusus HP) muncul setelah melewati hero
+      setShowChips(window.scrollY > window.innerHeight * 0.55);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // Geser chip proyek aktif ke tengah deretan (tanpa ikut menggulir halaman)
+  useEffect(() => {
+    const row = chipRow.current;
+    const chip = row?.querySelector<HTMLElement>(`[data-chip="${activeProject}"]`);
+    if (!row || !chip) return;
+    const left = chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
+    row.scrollTo({ left, behavior: "smooth" });
+  }, [activeProject]);
 
   return (
     <>
@@ -77,16 +93,66 @@ export function Navbar({ activeProject, onJumpProject }: NavbarProps) {
             })}
           </div>
 
-          {/* Right Single Orange CTA */}
+          <div className="flex items-center gap-5">
+          <a
+            href="#tentang"
+            className="hidden md:inline text-[13.5px] font-medium text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)]"
+          >
+            Kontak
+          </a>
           <a
             href={AUTHOR.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="payway-orange-btn inline-flex items-center justify-center rounded-xl px-5 py-2.5 text-[13px] font-semibold text-white transition-transform hover:-translate-y-0.5 active:scale-95"
+            className="group inline-flex items-center gap-1.5 rounded-full bg-[var(--ink)] pl-4 pr-3.5 py-2 text-[13.5px] font-semibold text-white transition-[background-color,translate,scale] duration-300 hover:bg-black hover:-translate-y-0.5 active:scale-95"
           >
-            GitHub
+            <span>GitHub</span>
+            <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </a>
+          </div>
         </nav>
+
+        {/* Deretan proyek untuk layar HP */}
+        <div
+          aria-hidden={!showChips}
+          className={`md:hidden absolute inset-x-0 top-full border-b border-[var(--border)] bg-[var(--bg)]/95 transition-[opacity,translate] duration-300 ease-out ${
+            showChips ? "opacity-100 translate-y-0" : "pointer-events-none opacity-0 -translate-y-2"
+          }`}
+        >
+          <div
+            ref={chipRow}
+            className="flex gap-1 overflow-x-auto px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {PROJECTS.map((project) => {
+              const active = activeProject === project.id;
+              return (
+                <button
+                  key={project.id}
+                  type="button"
+                  data-chip={project.id}
+                  tabIndex={showChips ? 0 : -1}
+                  onClick={() => onJumpProject(project.id)}
+                  className="relative shrink-0 rounded-full px-3.5 py-1.5 text-[14px] font-medium cursor-pointer active:scale-95 transition-transform"
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="nav-chip"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                      className="absolute inset-0 rounded-full bg-[var(--ink)]"
+                    />
+                  )}
+                  <span
+                    className={`relative transition-colors duration-200 ${
+                      active ? "text-white" : "text-[var(--ink-muted)]"
+                    }`}
+                  >
+                    {project.name}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </header>
     </>
   );

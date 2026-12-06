@@ -8,6 +8,8 @@ import { HeroSection } from "@/components/HeroSection";
 import { ProjectChapter } from "@/components/ProjectChapter";
 import { ProjectDossierModal } from "@/components/ProjectDossierModal";
 import { Footer } from "@/components/Footer";
+import { ProjectIndex } from "@/components/ProjectIndex";
+import { AboutSection } from "@/components/AboutSection";
 
 export default function HomePage() {
   const [activeProject, setActiveProject] = useState<ProjectId | null>(null);
@@ -21,8 +23,9 @@ export default function HomePage() {
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            const id = entry.target.getAttribute("data-project-id") as ProjectId | null;
-            if (id) setActiveProject(id);
+            // Bagian non-proyek (daftar proyek, tentang) memakai data-project-id kosong
+            const id = entry.target.getAttribute("data-project-id") as ProjectId | "";
+            setActiveProject(id || null);
           }
         });
       },
@@ -48,6 +51,7 @@ export default function HomePage() {
 
         <main>
           <HeroSection onJumpProject={handleJumpProject} />
+          <ProjectIndex onJumpProject={handleJumpProject} />
 
           {PROJECTS.map((project) => (
             <ProjectChapter
@@ -56,6 +60,8 @@ export default function HomePage() {
               onOpenDossier={() => setDossierId(project.id)}
             />
           ))}
+
+          <AboutSection />
         </main>
 
         <Footer onJumpProject={handleJumpProject} />

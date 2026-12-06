@@ -173,12 +173,12 @@ export function HeroSection({ onJumpProject }: HeroSectionProps) {
   return (
     <section
       id="top"
-      className="relative min-h-[calc(100vh-4.5rem)] flex flex-col items-center justify-center px-4 sm:px-8 pt-6 pb-16 sm:pb-24 overflow-hidden paper-grain"
+      className="relative min-h-[calc(100vh-4.5rem)] flex flex-col items-center justify-center px-4 sm:px-8 pt-6 pb-16 sm:pb-24 overflow-hidden"
     >
       <div className="w-full max-w-5xl mx-auto flex flex-col items-center text-center">
         {/* ================= 3-LINE SCULPTURAL HEADLINE ================= */}
         <div className="relative select-none flex flex-col items-center">
-          {/* LINE 1 (z-30 so enlarged KCDA & BRS tuck cleanly BEHIND "Build"): "Build work" + Tactile Green Toggle Pill */}
+          {/* BARIS 1 (z-30 agar kartu KCDA & BRS terselip di belakangnya): "Kerja rutin," + sakelar */}
           <div className="relative z-30 flex items-center justify-center gap-3 sm:gap-5 pointer-events-none">
             <motion.h1
               initial={{ opacity: 0, y: 26 }}
@@ -186,14 +186,15 @@ export function HeroSection({ onJumpProject }: HeroSectionProps) {
               transition={{ duration: 0.7, ease: EASE }}
               className="font-condensed font-extrabold text-[3.5rem] sm:text-[5.3rem] md:text-[6.45rem] leading-[0.94] tracking-[-0.045em] text-[var(--ink)]"
             >
-              Build work
+              Kerja rutin,
             </motion.h1>
 
             {/* Interactive 3D Tactile Toggle */}
             <motion.button
               type="button"
               onClick={() => setToggleOn((v) => !v)}
-              aria-label="Sakelar interaktif"
+              aria-label={toggleOn ? "Matikan sakelar" : "Nyalakan sakelar"}
+              aria-pressed={toggleOn}
               initial={{ opacity: 0, scale: 0.75, rotate: 24 }}
               animate={{ opacity: 1, scale: 1, rotate: 16 }}
               whileHover={{ scale: 1.07, rotate: 12 }}
@@ -213,15 +214,15 @@ export function HeroSection({ onJumpProject }: HeroSectionProps) {
             </motion.button>
           </div>
 
-          {/* LINE 2: [Enlarged KCDA Cover + BRS Infographic tucking behind "Build" + Pulsing ALITA Map] + "simplicity to" */}
-          <div className="relative flex flex-col sm:flex-row items-center justify-center gap-5 sm:gap-7 mt-4 sm:mt-2.5">
+          {/* BARIS 2: [sampul KCDA + infografis BRS + peta ALITA] + "dibuat lebih" */}
+          <div className="relative flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-7 mt-12 sm:mt-2.5">
             <motion.div
               initial={{ opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.7, delay: 0.14, ease: EASE }}
               className="relative w-[290px] sm:w-[320px] md:w-[348px] h-[112px] sm:h-[122px] md:h-[132px] flex items-center justify-center"
             >
-              {/* 1. Left (enlarged, rising artfully behind "Build"): Real Publikasi Cover Buku KCDA */}
+              {/* 1. Kiri: sampul buku KCDA */}
               <motion.button
                 type="button"
                 onClick={() => onJumpProject("kcda")}
@@ -240,13 +241,13 @@ export function HeroSection({ onJumpProject }: HeroSectionProps) {
                 className="absolute left-[-8px] sm:left-[-14px] top-[-22px] sm:top-[-32px] w-[96px] sm:w-[108px] md:w-[118px] aspect-[504/715] rounded-[12px] overflow-hidden border border-black/10 bg-white shadow-[0_20px_36px_-10px_rgba(0,0,0,0.22)] cursor-pointer focus:outline-none"
               >
                 <img
-                  src="/assets/kcda/cover-tanjungpandan.jpg"
+                  src="/assets/kcda/cover-tanjungpandan-320.webp"
                   alt="Cover Buku Kecamatan Tanjungpandan Dalam Angka"
                   className="h-full w-full object-cover"
                 />
               </motion.button>
 
-              {/* 2. Center (enlarged, tucking cleanly behind "Build"): Real Infografis Hasil Otomasi BRS */}
+              {/* 2. Tengah: infografis Otomasi BRS */}
               <motion.button
                 type="button"
                 onClick={() => onJumpProject("brs")}
@@ -265,7 +266,7 @@ export function HeroSection({ onJumpProject }: HeroSectionProps) {
                 className="absolute left-[72px] sm:left-[78px] top-[-32px] sm:top-[-44px] w-[104px] sm:w-[116px] md:w-[126px] aspect-[1225/1730] rounded-[12px] overflow-hidden border border-black/10 bg-white shadow-[0_22px_40px_-10px_rgba(0,0,0,0.25)] cursor-pointer focus:outline-none"
               >
                 <img
-                  src="/assets/brs/template.jpg"
+                  src="/assets/brs/template-360.webp"
                   alt="Infografis Inflasi Tanjung Pandan — Otomasi BRS"
                   className="h-full w-full object-cover object-top"
                 />
@@ -293,26 +294,28 @@ export function HeroSection({ onJumpProject }: HeroSectionProps) {
               </motion.button>
             </motion.div>
 
-            {/* "simplicity to" */}
+            {/* "dibuat lebih" */}
             <motion.div
               initial={{ opacity: 0, y: 26 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.12, ease: EASE }}
               className="relative z-30 font-condensed font-extrabold text-[3.5rem] sm:text-[5.3rem] md:text-[6.45rem] leading-[0.94] tracking-[-0.045em] text-[var(--ink)]"
             >
-              simplicity to
+              dibuat lebih
             </motion.div>
           </div>
 
-          {/* LINE 3: "perfection" + Real Full-Bleed App Icons Cluster */}
+          {/* BARIS 3: "sederhana." + ikon keempat aplikasi */}
           <div className="relative z-30 flex items-center justify-center gap-4 sm:gap-7 mt-1.5">
             <motion.div
               initial={{ opacity: 0, y: 28 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.72, delay: 0.2, ease: EASE }}
-              className="font-condensed font-extrabold text-[3.8rem] sm:text-[5.7rem] md:text-[6.85rem] leading-[0.94] tracking-[-0.045em] text-[var(--orange)]"
+              className={`font-condensed font-extrabold text-[3.8rem] sm:text-[5.7rem] md:text-[6.85rem] leading-[0.94] tracking-[-0.045em] transition-colors duration-500 ${
+                toggleOn ? "text-[var(--orange)]" : "text-[#cfcfc8]"
+              }`}
             >
-              perfection
+              sederhana.
             </motion.div>
 
             <motion.div

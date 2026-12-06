@@ -12,7 +12,7 @@
   --ink-faint: #969690;
   --orange: #ff5a1f;
   --orange-hover: #ea4d14;
-  --green-toggle: #28c22e;
+  --tray: #ecece6;
   --shadow-card: 0 22px 50px -24px rgba(18, 18, 16, 0.14), 0 4px 12px -4px rgba(18, 18, 16, 0.05);
   --shadow-soft: 0 10px 28px -12px rgba(18, 18, 16, 0.1);
 }
@@ -29,6 +29,7 @@
 
 html {
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
   background-color: var(--bg);
   color: var(--ink);
 }
@@ -52,65 +53,41 @@ body {
   font-optical-sizing: auto;
 }
 
-/* Tactile fine paper texture (barely perceptible, like Payway reference) */
-.paper-grain {
-  background-image: radial-gradient(rgba(20, 20, 18, 0.028) 1px, transparent 0);
-  background-size: 20px 20px;
-}
-
-/* Sleek Payway-style horizontal phone bezel behind fanned cards */
-.payway-bezel {
-  background: linear-gradient(135deg, #f3f3ef 0%, #e6e6e0 55%, #dcdcd5 100%);
-  border: 3.5px solid #181818;
-  box-shadow:
-    inset 0 0 0 1.5px rgba(255, 255, 255, 0.72),
-    inset 0 6px 14px rgba(0, 0, 0, 0.12),
-    0 14px 30px -10px rgba(0, 0, 0, 0.28),
-    0 2px 6px rgba(0, 0, 0, 0.14);
-}
-
-/* Glossy Payway-style green toggle */
+/* Sakelar taktil di hero — netral (tinta), agar oranye tetap satu-satunya aksen */
 .tactile-toggle {
-  background: linear-gradient(145deg, #39d83f 0%, #1ba622 100%);
+  background: linear-gradient(145deg, #2c2c2a 0%, #121211 100%);
   box-shadow:
-    inset 0 2px 5px rgba(255, 255, 255, 0.45),
-    inset 0 -3px 6px rgba(0, 88, 12, 0.3),
-    0 12px 24px -8px rgba(27, 166, 34, 0.48);
+    inset 0 2px 4px rgba(255, 255, 255, 0.16),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.45),
+    0 12px 24px -8px rgba(18, 18, 16, 0.42);
 }
 
 .tactile-toggle-off {
-  background: linear-gradient(145deg, #d7d7d2 0%, #bcbcb5 100%);
+  background: linear-gradient(145deg, #dcdcd6 0%, #c3c3bc 100%);
   box-shadow:
     inset 0 2px 5px rgba(255, 255, 255, 0.55),
-    inset 0 -3px 6px rgba(0, 0, 0, 0.14),
-    0 10px 20px -10px rgba(0, 0, 0, 0.22);
+    inset 0 -3px 6px rgba(0, 0, 0, 0.12),
+    0 10px 20px -10px rgba(0, 0, 0, 0.2);
 }
 
-/* Tactile dark CTA button matching Payway's "Get started" */
-.payway-cta-shell {
-  background: linear-gradient(180deg, #efefe9 0%, #e1e1da 100%);
-  box-shadow:
-    inset 0 1px 2px rgba(255, 255, 255, 0.9),
-    0 14px 30px -14px rgba(0, 0, 0, 0.28);
+/* Kerangka gambar saat screenshot masih dimuat */
+.shot-loading {
+  animation: shot-pulse 1.3s ease-in-out infinite;
 }
 
-.payway-cta-inner {
-  background: linear-gradient(180deg, #272727 0%, #151515 100%);
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.14),
-    0 2px 6px rgba(0, 0, 0, 0.3);
+@keyframes shot-pulse {
+  50% {
+    opacity: 0.5;
+  }
 }
 
-/* Tactile Payway orange pill button */
-.payway-orange-btn {
-  background: linear-gradient(180deg, #ff6c33 0%, #f55013 100%);
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.38),
-    0 8px 18px -6px rgba(245, 80, 19, 0.5);
-}
-
-.payway-orange-btn:hover {
-  background: linear-gradient(180deg, #ff7842 0%, #eb470b 100%);
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .shot-loading {
+    animation: none;
+  }
 }
 
 ::-webkit-scrollbar {

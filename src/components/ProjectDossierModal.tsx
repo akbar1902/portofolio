@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { PROJECTS, type ProjectId } from "@/data/projects";
+import { useScrollLock } from "@/lib/useScrollLock";
 
 interface ProjectDossierModalProps {
   projectId: ProjectId | null;
@@ -19,17 +20,15 @@ export function ProjectDossierModal({
   const idx = PROJECTS.findIndex((p) => p.id === projectId);
   const project = idx >= 0 ? PROJECTS[idx] : null;
 
+  useScrollLock(!!project);
+
   useEffect(() => {
     if (!project) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
-    document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", onKey);
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, [project, onClose]);
 
   const goPrev = () => {
@@ -51,7 +50,7 @@ export function ProjectDossierModal({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex justify-end"
+          className="fixed inset-0 z-[90] bg-[#0F0F0E]/45 flex justify-end"
         >
           <motion.div
             initial={{ x: "100%" }}
@@ -59,6 +58,9 @@ export function ProjectDossierModal({
             exit={{ x: "100%" }}
             transition={{ type: "spring", stiffness: 300, damping: 32 }}
             onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Spesifikasi teknis ${project.name}`}
             className="relative h-full w-full max-w-2xl bg-[var(--bg)] border-l border-[var(--border)] shadow-2xl flex flex-col overflow-hidden"
           >
             {/* Header */}
@@ -102,7 +104,7 @@ export function ProjectDossierModal({
                   type="button"
                   onClick={onClose}
                   aria-label="Tutup"
-                  className="ml-1 h-8 w-8 rounded-lg bg-[var(--ink)] text-white flex items-center justify-center hover:bg-[var(--orange)] transition-colors cursor-pointer"
+                  className="ml-1 h-8 w-8 rounded-lg bg-[var(--ink)] text-white flex items-center justify-center hover:bg-black active:scale-95 transition-[background-color,scale] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -112,7 +114,10 @@ export function ProjectDossierModal({
             {/* Body */}
             <div className="flex-1 overflow-y-auto px-6 py-6 space-y-7">
               <div className="space-y-3">
-                <p className="text-sm leading-relaxed text-[var(--ink-muted)]">
+                <h3 className="font-condensed text-[1.6rem] font-extrabold tracking-[-0.035em] leading-tight text-[var(--ink)]">
+                  {project.name}
+                </h3>
+                <p className="text-[14.5px] leading-relaxed text-[var(--ink-muted)]">
                   {project.summary}
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -122,10 +127,10 @@ export function ProjectDossierModal({
                       href={link.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
+                      className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-semibold transition-colors ${
                         link.kind === "primary"
-                          ? "bg-[var(--ink)] text-white hover:bg-[var(--orange)]"
-                          : "border border-[var(--border-strong)] bg-white text-[var(--ink)]"
+                          ? "bg-[var(--ink)] text-white hover:bg-black"
+                          : "border border-[var(--border-strong)] bg-white text-[var(--ink)] hover:border-[var(--ink)]"
                       }`}
                     >
                       <span>{link.label}</span>
@@ -137,9 +142,9 @@ export function ProjectDossierModal({
 
               {/* Roles / Sources */}
               <div className="space-y-3">
-                <div className="text-[11px] font-mono uppercase tracking-wider text-[var(--ink-faint)]">
+                <h4 className="text-[14px] font-semibold text-[var(--ink)]">
                   {project.rolesTitle}
-                </div>
+                </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {project.rolesOrSources.map((item) => (
                     <div
@@ -149,10 +154,10 @@ export function ProjectDossierModal({
                       <div className="text-sm font-semibold text-[var(--ink)]">
                         {item.title}
                       </div>
-                      <div className="font-mono text-[10.5px] text-[var(--orange)]">
+                      <div className="font-mono text-[11.5px] text-[var(--orange)]">
                         {item.subtitle}
                       </div>
-                      <p className="text-xs leading-relaxed text-[var(--ink-muted)] pt-1">
+                      <p className="text-[13px] leading-relaxed text-[var(--ink-muted)] pt-1">
                         {item.description}
                       </p>
                     </div>
@@ -162,9 +167,9 @@ export function ProjectDossierModal({
 
               {/* Workflow */}
               <div className="space-y-3">
-                <div className="text-[11px] font-mono uppercase tracking-wider text-[var(--ink-faint)]">
-                  Alur Kerja End-to-End
-                </div>
+                <h4 className="text-[14px] font-semibold text-[var(--ink)]">
+                  Alur kerja dari awal sampai akhir
+                </h4>
                 <div className="space-y-2.5">
                   {project.workflow.map((w) => (
                     <div
@@ -178,7 +183,7 @@ export function ProjectDossierModal({
                         <div className="text-sm font-semibold text-[var(--ink)]">
                           {w.title}
                         </div>
-                        <p className="text-xs leading-relaxed text-[var(--ink-muted)] mt-0.5">
+                        <p className="text-[13px] leading-relaxed text-[var(--ink-muted)] mt-0.5">
                           {w.description}
                         </p>
                       </div>
@@ -189,9 +194,9 @@ export function ProjectDossierModal({
 
               {/* Tech Stack */}
               <div className="space-y-3 pb-4">
-                <div className="text-[11px] font-mono uppercase tracking-wider text-[var(--ink-faint)]">
-                  Arsitektur & Tech Stack
-                </div>
+                <h4 className="text-[14px] font-semibold text-[var(--ink)]">
+                  Arsitektur & tech stack
+                </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {project.techStack.map((grp) => (
                     <div
@@ -205,7 +210,7 @@ export function ProjectDossierModal({
                         {grp.items.map((tech) => (
                           <span
                             key={tech}
-                            className="rounded-md bg-[var(--bg)] border border-[var(--border)] px-2 py-0.5 text-[11px] text-[var(--ink-muted)]"
+                            className="rounded-full bg-[var(--bg)] border border-[var(--border)] px-2.5 py-0.5 text-[12px] text-[var(--ink-muted)]"
                           >
                             {tech}
                           </span>
